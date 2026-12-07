@@ -14,3 +14,5 @@ TestResults/
 
 # Native runtime dependencies fetched by scripts/fetch-libmpv.ps1
 libs/
+
+dist/

@@ -24,7 +24,7 @@ if ((Test-Path $targetDll) -and (-not $Force)) {
 New-Item -ItemType Directory -Path $libsDir -Force | Out-Null
 
 $releaseApiUrl = 'https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest'
-$headers = @{ 'User-Agent' = 'LiteWall-FetchLibMpv' }
+$headers = @{ 'User-Agent' = 'Plum-FetchLibMpv' }
 
 Write-Host "Querying latest release from $releaseApiUrl ..."
 $release = Invoke-RestMethod -Uri $releaseApiUrl -Headers $headers
@@ -44,7 +44,7 @@ if (-not $asset) {
     throw "Could not find an x86_64 mpv-dev .7z asset in the latest shinchiro/mpv-winbuild-cmake release."
 }
 
-$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("litewall-libmpv-" + [System.Guid]::NewGuid().ToString('N'))
+$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("Plum-libmpv-" + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
 
 try {
