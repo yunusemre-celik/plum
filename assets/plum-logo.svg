@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B2E"/>
+      <stop offset="100%" stop-color="#0F0D17"/>
+    </linearGradient>
+    <linearGradient id="plumBody" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="40%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#581C87"/>
+    </linearGradient>
+    <linearGradient id="plumGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)" stroke="#3B2D5C" stroke-width="6"/>
+
+  <!-- Stem -->
+  <path d="M256 142 C256 106, 272 86, 294 74" fill="none" stroke="#A78BFA" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Leaf -->
+  <path d="M266 118 C292 84, 344 82, 366 112 C336 142, 290 142, 266 118 Z" fill="url(#leaf)"/>
+
+  <!-- Plum fruit body -->
+  <path d="M256 146 C180 146, 126 206, 126 284 C126 368, 186 432, 256 432 C326 432, 386 368, 386 284 C386 206, 332 146, 256 146 Z" fill="url(#plumBody)"/>
+
+  <!-- Soft specular highlight -->
+  <ellipse cx="206" cy="236" rx="44" ry="72" transform="rotate(-18 206 236)" fill="url(#plumGlow)"/>
+
+  <!-- Clean Play triangle (live video wallpaper motif) -->
+  <path d="M228 232 L316 284 L228 336 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+</svg>

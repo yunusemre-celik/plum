@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B2E"/>
+      <stop offset="100%" stop-color="#0F0D17"/>
+    </linearGradient>
+    <linearGradient id="plumBody" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="45%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#581C87"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="80" height="80" rx="20" fill="url(#bg)" stroke="#3B2D5C" stroke-width="2"/>
+  <path d="M48 26 C48 21, 51 18, 55 16" fill="none" stroke="#A78BFA" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M50 22 C54 16, 63 16, 67 21 C62 26, 54 26, 50 22 Z" fill="url(#leaf)"/>
+  <path d="M48 27 C35 27, 26 37, 26 51 C26 65, 36 76, 48 76 C60 76, 70 65, 70 51 C70 37, 61 27, 48 27 Z" fill="url(#plumBody)"/>
+  <path d="M43 42 L58 51 L43 60 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="108" y="62" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5" fill="#F3F4F6">Plum</text>
+  <text x="236" y="60" font-family="Segoe UI, Inter, sans-serif" font-size="14" font-weight="500" fill="#A78BFA">v1.0</text>
+</svg>

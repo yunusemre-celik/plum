@@ -1,12 +1,22 @@
-# Plum
+<p align="center">
+  <img src="assets/plum-wordmark.svg" alt="Plum" height="72" />
+</p>
 
-**Ultra-lightweight local video wallpaper engine for Windows 10 & Windows 11.**
+<p align="center">
+  <strong>Ultra-lightweight local video wallpaper engine for Windows 10 & Windows 11.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/yunusemre-celik/plum/releases/latest"><img src="https://img.shields.io/github/v/release/yunusemre-celik/plum?style=flat-square&color=9333EA" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9333EA?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1C1C22?style=flat-square" alt="Windows 10/11 x64" />
+</p>
+
+<p align="center">
+  <img src="assets/og-banner.png" alt="Plum Preview" width="840" />
+</p>
 
 Plum plays your own downloaded videos as live desktop wallpapers with near-zero RAM and CPU overhead — no online store, no community workshop bloat, no Electron/WebView overhead, and zero telemetry.
-
-[![Release](https://img.shields.io/github/v/release/yunusemre-celik/plum?style=flat-square&color=9333EA)](https://github.com/yunusemre-celik/plum/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-9333EA?style=flat-square)](LICENSE)
-[![Platform: Windows 10/11 x64](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1C1C22?style=flat-square)](#download)
 
 ---
 
@@ -26,10 +36,10 @@ Plum plays your own downloaded videos as live desktop wallpapers with near-zero 
 
 ## Download
 
-1. Go to [**Releases**](https://github.com/yunusemre-celik/plum/releases/latest) and download **`Plum-v1.0.0-win-x64.zip`**.
+1. Go to [**Releases**](https://github.com/yunusemre-celik/plum/releases/latest) and download **`Plum-v1.0.1-win-x64.zip`**.
 2. Extract the ZIP folder anywhere you like (portable — no installer or `.NET` runtime required).
-3. Double-click **`Plum.exe`**.
-4. Double-click the purple **Plum** icon in the System Tray to choose your local video folder and assign videos to each monitor.
+3. Double-click **`Plum.exe`** — it automatically creates a **Plum** app icon on your Desktop on first run.
+4. Double-click the purple **Plum** icon on your Desktop or in the System Tray to choose your local video folder and assign videos to each monitor.
 
 ### Windows SmartScreen & Verification
 

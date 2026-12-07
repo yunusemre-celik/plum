@@ -89,6 +89,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
         };
         _startWithWindowsItem.Click += OnToggleStartWithWindowsClick;
 
+        var createShortcutItem = new ToolStripMenuItem("Masaüstüne Kısayol Oluştur");
+        createShortcutItem.Click += (_, _) =>
+        {
+            if (DesktopShortcutHelper.TryCreateDesktopShortcut())
+            {
+                _notifyIcon.ShowBalloonTip(2500, "Plum", "Masaüstüne Plum kısayolu oluşturuldu.", ToolTipIcon.Info);
+            }
+        };
+
         _exitItem = new ToolStripMenuItem("Çıkış");
         _exitItem.Click += (_, _) => ExitApplication();
 
@@ -99,6 +108,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             _pauseAllItem,
             _autoPauseItem,
             _startWithWindowsItem,
+            createShortcutItem,
             new ToolStripSeparator(),
             _exitItem
         });
@@ -135,10 +145,33 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
 
         _autoPauseService.Start();
+
+        // On first launch (before config exists), create a Desktop shortcut with the Plum icon automatically.
+        if (!File.Exists(ConfigService.GetDefaultConfigPath()) && !File.Exists(DesktopShortcutHelper.GetDesktopShortcutPath()))
+        {
+            DesktopShortcutHelper.TryCreateDesktopShortcut();
+        }
     }
 
     public static Icon CreateAppIcon()
     {
+        try
+        {
+            string? exePath = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+            {
+                Icon? associated = Icon.ExtractAssociatedIcon(exePath);
+                if (associated is not null)
+                {
+                    return associated;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to vector icon below.
+        }
+
         using var bmp = new Bitmap(32, 32);
         using (var g = Graphics.FromImage(bmp))
         {

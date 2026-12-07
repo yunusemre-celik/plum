@@ -1,0 +1,20 @@
+{
+  "name": "Plum — Ultra-Light Video Wallpaper",
+  "short_name": "Plum",
+  "description": "Ultra-lightweight local video wallpaper engine for Windows 10 & Windows 11.",
+  "icons": [
+    {
+      "src": "assets/plum-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#9333EA",
+  "background_color": "#0F0D17",
+  "display": "standalone"
+}
