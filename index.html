@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plum — Ultra-Light Local Video Wallpaper for Windows</title>
   <meta name="description" content="Play your own downloaded videos as live Windows 10/11 desktop wallpapers with ~32 MB RAM, D3D11VA hardware decoding, independent multi-monitor control, and smart per-monitor auto-pause." />
-  <meta name="theme-color" content="#9333EA" />
+  <meta name="theme-color" content="#002b42" />
 
   <!-- Favicons & PWA Manifest -->
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -27,390 +27,523 @@
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg: #08070D;
-      --bg-elevated: #110F1B;
-      --surface: rgba(24, 21, 36, 0.72);
-      --surface-solid: #161322;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(168, 85, 247, 0.35);
-      --plum: #9333EA;
-      --plum-bright: #C084FC;
-      --plum-deep: #581C87;
-      --leaf: #10B981;
-      --leaf-bright: #6EE7B7;
-      --text: #F5F3FF;
-      --text-muted: #9E98B3;
-      --text-dim: #6E6885;
-      --radius: 20px;
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --background: 201 100% 13%;
+      --foreground: 0 0% 100%;
+      --muted-foreground: 240 4% 66%;
+      --primary: 0 0% 100%;
+      --primary-foreground: 0 0% 4%;
+      --secondary: 0 0% 10%;
+      --muted: 0 0% 10%;
+      --accent: 0 0% 10%;
+      --border: 0 0% 18%;
+      --input: 0 0% 18%;
+
+      --font-display: 'Instrument Serif', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: var(--font-body);
+    }
+
     body {
-      background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(147, 51, 234, 0.24), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(16, 185, 129, 0.08), transparent 65%),
-        var(--bg);
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: var(--font-body);
+      font-weight: 400;
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Subtle grid background */
-    .bg-grid {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, black 20%, transparent 80%);
-      pointer-events: none;
-      z-index: 0;
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 24px;
+    button {
+      font-family: inherit;
+    }
+
+    .not-italic {
+      font-style: normal;
+    }
+
+    .text-muted-foreground {
+      color: hsl(var(--muted-foreground));
+    }
+
+    /* Exact Liquid Glass Utility */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
       position: relative;
-      z-index: 1;
+      overflow: hidden;
+    }
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
     }
 
-    /* Navbar */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(8, 7, 13, 0.72);
-      border-bottom: 1px solid var(--border);
+    /* Exact Animations */
+    @keyframes fade-rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .nav-inner {
+    .animate-fade-rise { animation: fade-rise 0.8s ease-out both; }
+    .animate-fade-rise-delay { animation: fade-rise 0.8s ease-out 0.2s both; }
+    .animate-fade-rise-delay-2 { animation: fade-rise 0.8s ease-out 0.4s both; }
+
+    /* Hero Container */
+    .hero-header {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: hsl(var(--background));
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Navigation Bar */
+    .hero-nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: row;
       justify-content: space-between;
-      height: 68px;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 11px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: -0.03em;
+      padding: 24px 32px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
     }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .brand-tag {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--plum-bright);
-      background: rgba(147, 51, 234, 0.16);
-      border: 1px solid rgba(192, 132, 252, 0.25);
-      padding: 2px 7px;
-      border-radius: 999px;
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.875rem;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: hsl(var(--foreground));
+      display: inline-flex;
+      align-items: flex-start;
     }
+
+    .nav-logo sup {
+      font-size: 0.75rem;
+      line-height: 1;
+      margin-left: 1px;
+      margin-top: 2px;
+      font-family: var(--font-body);
+      font-weight: 400;
+    }
+
     .nav-links {
-      display: flex;
+      display: none;
       align-items: center;
-      gap: 28px;
+      gap: 2rem;
     }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
     .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: color 0.2s;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: hsl(var(--muted-foreground));
+      transition: color 0.2s ease;
     }
-    .nav-links a:hover { color: var(--text); }
+
+    .nav-links a.active,
+    .nav-links a:hover {
+      color: hsl(var(--foreground));
+    }
+
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 0.875rem;
     }
 
-    /* Buttons */
-    .btn {
+    .lang-toggle {
+      background: transparent;
+      border: none;
+      color: hsl(var(--muted-foreground));
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      padding: 0.375rem 0.5rem;
+      transition: color 0.2s ease;
+    }
+
+    .lang-toggle:hover {
+      color: hsl(var(--foreground));
+    }
+
+    .nav-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      font-family: var(--font-sans);
-      font-weight: 600;
-      font-size: 0.9rem;
-      border-radius: 12px;
-      padding: 10px 18px;
-      text-decoration: none;
+      border-radius: 9999px;
+      padding: 0.625rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: hsl(var(--foreground));
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s ease;
       white-space: nowrap;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #A855F7 0%, #9333EA 55%, #7E22CE 100%);
-      color: #fff;
-      box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.25) inset, 0 10px 30px -8px rgba(147, 51, 234, 0.65);
-    }
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.4) inset, 0 14px 36px -6px rgba(168, 85, 247, 0.8);
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    .btn-lg { padding: 14px 26px; font-size: 0.98rem; border-radius: 14px; }
-    .lang-btn {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.04);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .lang-btn:hover { color: var(--text); border-color: var(--border-strong); }
 
-    /* Hero */
-    .hero {
-      padding: 78px 0 40px;
-      text-align: center;
+    .nav-cta:hover {
+      transform: scale(1.03);
     }
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 14px 6px 10px;
-      border-radius: 999px;
-      background: rgba(147, 51, 234, 0.12);
-      border: 1px solid rgba(192, 132, 252, 0.25);
-      color: var(--plum-bright);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 24px;
-    }
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--leaf);
-      box-shadow: 0 0 12px var(--leaf);
-      animation: pulse 2.2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.82); }
-    }
-    h1 {
-      font-size: clamp(2.5rem, 6vw, 4.4rem);
-      font-weight: 800;
-      line-height: 1.06;
-      letter-spacing: -0.04em;
-      max-width: 820px;
-      margin: 0 auto 20px;
-    }
-    .gradient-text {
-      background: linear-gradient(110deg, #FFFFFF 15%, #D8B4FE 55%, #6EE7B7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-sub {
-      font-size: clamp(1rem, 2vw, 1.18rem);
-      color: var(--text-muted);
-      max-width: 630px;
-      margin: 0 auto 34px;
-      line-height: 1.65;
-    }
-    .hero-cta {
+
+    /* Hero Center Content */
+    .hero-main {
+      position: relative;
+      z-index: 10;
+      flex: 1;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .hero-meta {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-dim);
-      margin-bottom: 52px;
+      text-align: center;
+      padding: 8rem 1.5rem 10rem;
+      width: 100%;
     }
 
-    /* Interactive Dual-Monitor Simulator */
-    .sim-shell {
-      background: linear-gradient(180deg, rgba(26, 22, 42, 0.92), rgba(14, 12, 24, 0.96));
-      border: 1px solid rgba(192, 132, 252, 0.22);
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow:
-        0 30px 90px -20px rgba(0, 0, 0, 0.85),
-        0 0 80px -25px rgba(147, 51, 234, 0.35);
-      text-align: left;
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 3rem;
+      line-height: 0.95;
+      letter-spacing: -2.46px;
+      max-width: 1280px;
+      color: hsl(var(--foreground));
     }
+
+    @media (min-width: 640px) {
+      .hero-title {
+        font-size: 4.5rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .hero-title {
+        font-size: 6rem;
+      }
+    }
+
+    .hero-sub {
+      color: hsl(var(--muted-foreground));
+      font-size: 1rem;
+      font-weight: 400;
+      max-width: 42rem;
+      margin-top: 2rem;
+      line-height: 1.625;
+    }
+
+    @media (min-width: 640px) {
+      .hero-sub {
+        font-size: 1.125rem;
+      }
+    }
+
+    .hero-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 1.25rem 3.5rem;
+      font-size: 1rem;
+      font-weight: 400;
+      color: hsl(var(--foreground));
+      margin-top: 3rem;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .hero-cta-btn:hover {
+      transform: scale(1.03);
+    }
+
+    /* Below-the-Fold Layout */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    section {
+      padding: 6.5rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: hsl(var(--background));
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 44rem;
+      margin: 0 auto 3.75rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: hsl(var(--muted-foreground));
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: hsl(var(--foreground));
+      margin-bottom: 1.25rem;
+    }
+
+    .section-head p {
+      color: hsl(var(--muted-foreground));
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    /* Interactive Multi-Monitor Simulator */
+    .sim-shell {
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
     .sim-topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .sim-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+
     .sim-badge {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--leaf-bright);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      padding: 4px 10px;
-      border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: hsl(var(--foreground));
+      letter-spacing: 0.01em;
     }
+
+    .sim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: hsl(var(--foreground));
+      opacity: 0.85;
+    }
+
     .telemetry {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 0.5rem;
       font-family: var(--font-mono);
       font-size: 0.75rem;
     }
+
     .tele-chip {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      color: var(--text-muted);
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: hsl(var(--muted-foreground));
+      background: rgba(255, 255, 255, 0.02);
     }
-    .tele-chip strong { color: var(--text); font-weight: 600; }
-    .tele-chip.ok strong { color: var(--leaf-bright); }
+
+    .tele-chip strong {
+      color: hsl(var(--foreground));
+      font-weight: 500;
+    }
 
     .monitors-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 18px;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
     }
+
     .monitor-frame {
-      position: relative;
-      border-radius: 16px;
-      padding: 8px;
-      background: #0B0A10;
-      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 1rem;
+      padding: 0.625rem;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
-      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
     }
+
     .monitor-frame.selected {
-      border-color: var(--plum);
-      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.04);
     }
+
     .monitor-screen {
       position: relative;
       aspect-ratio: 16 / 9;
-      border-radius: 10px;
+      border-radius: 0.625rem;
       overflow: hidden;
-      background: #09080F;
+      background: #021420;
     }
-    .monitor-screen canvas {
+
+    .monitor-video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
+      z-index: 1;
+      transition: opacity 0.2s ease;
     }
-    /* Simulated Windows icons & taskbar */
+
+    .monitor-video.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .win-icons {
       position: absolute;
       top: 12px;
       left: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
+      z-index: 2;
     }
+
     .win-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.16);
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(4px);
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
+
     .win-icon.plum-shortcut {
       background: url('assets/favicon.svg') center/cover no-repeat;
-      border-color: rgba(192,132,252,0.5);
+      border-color: rgba(255, 255, 255, 0.35);
     }
+
     .win-taskbar {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 24px;
-      background: rgba(12, 11, 18, 0.78);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255,255,255,0.08);
+      height: 22px;
+      background: rgba(0, 18, 30, 0.72);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       pointer-events: none;
+      z-index: 2;
     }
-    .tb-dot { width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,0.22); }
-    .tb-dot.active { background: var(--plum-bright); }
 
-    /* Simulated Fullscreen Game Overlay */
+    .tb-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tb-dot.active {
+      background: hsl(var(--foreground));
+    }
+
     .game-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.96));
+      background: rgba(2, 18, 28, 0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 0.5rem;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
       z-index: 4;
     }
-    .game-overlay.visible { opacity: 1; }
-    .game-overlay .game-tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--leaf-bright);
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
+
+    .game-overlay.visible {
+      opacity: 1;
     }
+
+    .game-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: hsl(var(--foreground));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+    }
+
     .game-overlay span {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: hsl(var(--foreground));
     }
 
     .monitor-status {
@@ -419,622 +552,780 @@
       right: 10px;
       font-family: var(--font-mono);
       font-size: 0.68rem;
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: rgba(9, 8, 14, 0.78);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text);
-      backdrop-filter: blur(8px);
+      padding: 0.25rem 0.55rem;
+      border-radius: 9999px;
+      background: rgba(0, 18, 30, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: hsl(var(--foreground));
+      backdrop-filter: blur(6px);
       z-index: 5;
     }
+
     .monitor-status.paused {
-      color: #FBBF24;
-      border-color: rgba(251, 191, 36, 0.35);
+      color: hsl(var(--muted-foreground));
+      border-color: rgba(255, 255, 255, 0.28);
     }
+
     .monitor-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 4px 2px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      padding: 0.625rem 0.25rem 0.125rem;
+      font-size: 0.8125rem;
+      color: hsl(var(--muted-foreground));
     }
-    .monitor-footer strong { color: var(--text); }
 
-    /* Simulator Controls */
+    .monitor-footer strong {
+      color: hsl(var(--foreground));
+      font-weight: 500;
+    }
+
     .sim-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .preset-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 0.5rem;
     }
+
     .preset-label {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-      margin-right: 4px;
+      font-size: 0.8125rem;
+      color: hsl(var(--muted-foreground));
+      margin-right: 0.25rem;
     }
-    .preset-btn {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .preset-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
-    .preset-btn.active {
-      background: rgba(147, 51, 234, 0.22);
-      border-color: var(--plum-bright);
-      color: #fff;
-    }
+
+    .preset-btn,
     .game-toggle-btn {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--leaf-bright);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      padding: 0.45rem 1rem;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: hsl(var(--muted-foreground));
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
-    .game-toggle-btn:hover { background: rgba(16, 185, 129, 0.2); }
+
+    .preset-btn:hover,
+    .game-toggle-btn:hover {
+      color: hsl(var(--foreground));
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .preset-btn.active,
     .game-toggle-btn.active {
-      background: rgba(251, 191, 36, 0.18);
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #FDE68A;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: hsl(var(--foreground));
     }
 
-    /* Sections */
-    section { padding: 84px 0; }
-    .section-head {
-      text-align: center;
-      max-width: 660px;
-      margin: 0 auto 48px;
-    }
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--plum-bright);
-      margin-bottom: 12px;
-      display: block;
-    }
-    h2 {
-      font-size: clamp(1.85rem, 3.6vw, 2.7rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 14px;
-    }
-    .section-head p {
-      color: var(--text-muted);
-      font-size: 1.02rem;
-      line-height: 1.65;
-    }
-
-    /* Comparison Strip */
-    .compare-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px;
+    /* Performance Comparison */
+    .compare-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 1.5rem;
     }
-    .metric-box h3 {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 14px;
+
+    .metric-card {
+      border-radius: 1.25rem;
+      padding: 1.75rem;
     }
-    .bar-row { margin-bottom: 12px; }
+
+    .metric-card h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.5rem;
+      color: hsl(var(--foreground));
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    .bar-row {
+      margin-bottom: 1rem;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
     .bar-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
-      margin-bottom: 6px;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      margin-bottom: 0.45rem;
     }
-    .bar-meta span { color: var(--text-muted); }
-    .bar-meta strong { font-family: var(--font-mono); font-size: 0.8rem; }
+
+    .bar-meta span {
+      color: hsl(var(--muted-foreground));
+    }
+
+    .bar-meta strong {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: hsl(var(--foreground));
+    }
+
     .bar-track {
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
+
     .bar-fill {
       height: 100%;
-      border-radius: 999px;
+      border-radius: 9999px;
     }
-    .bar-fill.plum { background: linear-gradient(90deg, #9333EA, #10B981); }
-    .bar-fill.other { background: rgba(255,255,255,0.22); }
 
-    /* Bento Grid */
-    .bento {
+    .bar-fill.plum {
+      background: hsl(var(--foreground));
+    }
+
+    .bar-fill.other {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Features Grid */
+    .features-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 1.5rem;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 26px;
-      transition: transform 0.25s, border-color 0.25s;
+
+    .feature-card {
+      border-radius: 1.25rem;
+      padding: 2rem;
+      transition: transform 0.25s ease;
     }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-strong);
+
+    .feature-card:hover {
+      transform: translateY(-2px);
     }
-    .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(147, 51, 234, 0.14);
-      border: 1px solid rgba(192, 132, 252, 0.25);
+
+    .feature-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--plum-bright);
-      margin-bottom: 18px;
-    }
-    .card h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      letter-spacing: -0.01em;
-    }
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      line-height: 1.62;
+      color: hsl(var(--foreground));
+      margin-bottom: 1.25rem;
     }
 
-    /* Security & Quick Start */
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.6rem;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: hsl(var(--foreground));
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      color: hsl(var(--muted-foreground));
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* Install & Verification */
     .split-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
     }
+
+    .info-card {
+      border-radius: 1.25rem;
+      padding: 2.25rem;
+    }
+
+    .info-card h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: hsl(var(--foreground));
+      margin-bottom: 1.25rem;
+    }
+
+    .info-card p {
+      color: hsl(var(--muted-foreground));
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+
     .step-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-top: 18px;
+      gap: 1.15rem;
+      margin-top: 1.25rem;
     }
+
     .step-list li {
       display: flex;
-      gap: 14px;
+      gap: 1rem;
       align-items: flex-start;
     }
+
     .step-num {
       flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: rgba(147, 51, 234, 0.2);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: var(--plum-bright);
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: hsl(var(--foreground));
       font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.75rem;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-top: 2px;
     }
-    .step-list p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.55; }
-    .step-list strong { color: var(--text); }
+
+    .step-list strong {
+      color: hsl(var(--foreground));
+      font-weight: 500;
+    }
 
     .code-box {
-      margin-top: 16px;
-      background: #0A0911;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      margin-top: 1.25rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.875rem;
+      padding: 1rem 4.5rem 1rem 1.125rem;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #D8B4FE;
+      font-size: 0.8rem;
+      color: hsl(var(--foreground));
       overflow-x: auto;
       position: relative;
     }
+
     .copy-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      top: 50%;
+      right: 0.75rem;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: hsl(var(--muted-foreground));
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      padding: 4px 9px;
-      border-radius: 7px;
+      padding: 0.3rem 0.65rem;
+      border-radius: 9999px;
       cursor: pointer;
-    }
-    .copy-btn:hover { color: #fff; border-color: var(--border-strong); }
-    .hash-line {
-      margin-top: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      word-break: break-all;
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Final CTA */
-    .cta-banner {
-      text-align: center;
-      background:
-        radial-gradient(ellipse 70% 80% at 50% 0%, rgba(147, 51, 234, 0.28), transparent 70%),
-        var(--surface);
-      border: 1px solid rgba(192, 132, 252, 0.24);
-      border-radius: 28px;
-      padding: 58px 28px;
+    .copy-btn:hover {
+      color: hsl(var(--foreground));
+      border-color: rgba(255, 255, 255, 0.35);
     }
-    .cta-banner h2 { margin-bottom: 12px; }
-    .cta-banner p {
-      color: var(--text-muted);
-      max-width: 520px;
-      margin: 0 auto 28px;
-      line-height: 1.6;
+
+    .hash-line {
+      margin-top: 0.875rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: hsl(var(--muted-foreground));
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    /* Final Download CTA */
+    .cta-section {
+      text-align: center;
+      padding: 7rem 0;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+      max-width: 52rem;
+      margin: 0 auto 1.25rem;
+    }
+
+    .cta-section p {
+      color: hsl(var(--muted-foreground));
+      max-width: 36rem;
+      margin: 0 auto 2.5rem;
+      line-height: 1.65;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 1.1rem 2.75rem;
+      font-size: 0.95rem;
+      color: hsl(var(--foreground));
+      transition: transform 0.25s ease;
+    }
+
+    .cta-primary:hover {
+      transform: scale(1.03);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 1.1rem 2rem;
+      font-size: 0.95rem;
+      color: hsl(var(--muted-foreground));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cta-secondary:hover {
+      color: hsl(var(--foreground));
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .release-meta {
+      margin-top: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: hsl(var(--muted-foreground));
     }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 48px;
-      color: var(--text-dim);
-      font-size: 0.86rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2.5rem 0 3rem;
+      font-size: 0.875rem;
+      color: hsl(var(--muted-foreground));
+      background-color: hsl(var(--background));
     }
+
     .footer-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 1rem;
     }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: hsl(var(--foreground));
+    }
+
     .footer-links {
       display: flex;
-      gap: 22px;
+      align-items: center;
+      gap: 1.75rem;
     }
+
     .footer-links a {
-      color: var(--text-muted);
-      text-decoration: none;
+      color: hsl(var(--muted-foreground));
+      transition: color 0.2s ease;
     }
-    .footer-links a:hover { color: var(--text); }
+
+    .footer-links a:hover {
+      color: hsl(var(--foreground));
+    }
 
     /* Responsive */
-    @media (max-width: 900px) {
-      .monitors-grid, .compare-card, .bento, .split-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+    @media (max-width: 960px) {
+      .monitors-grid,
+      .compare-grid,
+      .features-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-nav {
+        padding: 20px 20px;
+      }
+      .container {
+        padding: 0 1.25rem;
+      }
+      section {
+        padding: 4.5rem 0;
+      }
+      .hero-cta-btn {
+        padding: 1.1rem 2.5rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
 
-  <!-- Navbar -->
-  <nav>
-    <div class="container nav-inner">
-      <a href="#" class="brand">
-        <img src="assets/plum-logo.svg" alt="Plum logo" />
-        <span>Plum</span>
-        <span class="brand-tag" id="nav-version">v1.0.1</span>
-      </a>
+  <!-- Full-Viewport Cinematic Video Hero -->
+  <header id="home" class="hero-header">
+    <video
+      class="hero-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4"
+    ></video>
+
+    <!-- Navigation Bar -->
+    <nav class="hero-nav" aria-label="Primary Navigation">
+      <a href="#home" class="nav-logo">Plum<sup>®</sup></a>
+
       <div class="nav-links">
+        <a href="#home" class="active" data-i18n="nav_home">Home</a>
         <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#multimonitor" data-i18n="nav_multimonitor">Multi-Monitor</a>
         <a href="#performance" data-i18n="nav_perf">Performance</a>
-        <a href="#install" data-i18n="nav_install">Install & Verify</a>
+        <a href="https://github.com/yunusemre-celik/plum" target="_blank" rel="noopener">GitHub</a>
       </div>
+
       <div class="nav-actions">
-        <button class="lang-btn" id="lang-toggle" title="Switch Language">TR / EN</button>
-        <a class="btn btn-ghost" href="https://github.com/yunusemre-celik/plum" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary download-link" href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip" data-i18n="nav_download">Download</a>
+        <button class="lang-toggle" id="lang-toggle" type="button" title="Switch Language">TR</button>
+        <a
+          class="liquid-glass nav-cta download-link"
+          href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip"
+          data-i18n="nav_download"
+        >Download Plum</a>
       </div>
-    </div>
-  </nav>
+    </nav>
 
-  <!-- Hero -->
-  <header class="hero">
-    <div class="container">
-      <div class="hero-pill">
-        <span class="pulse-dot"></span>
-        <span data-i18n="hero_pill">Windows 10 & 11 24H2+ · 100% Local · Open Source (MIT)</span>
-      </div>
-
-      <h1>
-        <span data-i18n="hero_h1_1">Your videos. Your desktop.</span><br />
-        <span class="gradient-text" data-i18n="hero_h1_2">Zero weight.</span>
+    <!-- Vertically Centered Hero Content -->
+    <div class="hero-main">
+      <h1 class="hero-title animate-fade-rise" data-i18n="hero_h1">
+        Where <em class="not-italic text-muted-foreground">your desktop</em> breathes <em class="not-italic text-muted-foreground">in pure silence.</em>
       </h1>
 
-      <p class="hero-sub" data-i18n="hero_sub">
-        Plum turns your own downloaded videos into fluid, hardware-accelerated Windows wallpapers — using ~32 MB RAM with zero community bloat and automatic per-monitor game pause.
+      <p class="hero-sub animate-fade-rise-delay" data-i18n="hero_sub">
+        Local video wallpapers rendered natively in ~32 MB RAM. Hardware-decoded by libmpv &amp; D3D11VA, with independent multi-monitor control and effortless auto-pause.
       </p>
 
-      <div class="hero-cta">
-        <a class="btn btn-primary btn-lg download-link" href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span id="hero-download-label" data-i18n="hero_dl">Download for Windows (x64)</span>
-        </a>
-        <a class="btn btn-ghost btn-lg" href="https://github.com/yunusemre-celik/plum" target="_blank" rel="noopener" data-i18n="hero_src">
-          Explore Source Code
-        </a>
-      </div>
-      <div class="hero-meta" id="hero-meta">
-        Plum-v1.0.1-win-x64.zip · Portable · No .NET install required · Auto Desktop icon
-      </div>
-
-      <!-- Interactive Dual-Monitor Simulator -->
-      <div class="sim-shell">
-        <div class="sim-topbar">
-          <div class="sim-title-group">
-            <span class="sim-badge">
-              <span class="pulse-dot"></span>
-              <span data-i18n="sim_badge">Interactive Multi-Monitor Preview</span>
-            </span>
-          </div>
-          <div class="telemetry">
-            <div class="tele-chip ok">RAM: <strong id="tele-ram">34 MB</strong></div>
-            <div class="tele-chip ok">CPU: <strong id="tele-cpu">0.4%</strong></div>
-            <div class="tele-chip">Decode: <strong id="tele-gpu">D3D11VA</strong></div>
-            <div class="tele-chip">UI RAM: <strong>0 MB</strong></div>
-          </div>
-        </div>
-
-        <div class="monitors-grid">
-          <!-- Monitor 1 -->
-          <div class="monitor-frame selected" id="mon-0" onclick="selectMonitor(0)">
-            <div class="monitor-screen">
-              <canvas id="canvas-0" width="480" height="270"></canvas>
-              <div class="win-icons">
-                <div class="win-icon plum-shortcut"></div>
-                <div class="win-icon"></div>
-                <div class="win-icon"></div>
-              </div>
-              <div class="monitor-status" id="status-0">PLAYING · 60 FPS</div>
-              <div class="game-overlay" id="game-overlay">
-                <div class="game-tag">AUTO-PAUSED · 0% GPU</div>
-                <span data-i18n="sim_game_title">Fullscreen Game Active</span>
-              </div>
-              <div class="win-taskbar">
-                <div class="tb-dot active"></div>
-                <div class="tb-dot"></div>
-                <div class="tb-dot"></div>
-              </div>
-            </div>
-            <div class="monitor-footer">
-              <span><strong>Monitor 1</strong> · 2560×1440</span>
-              <span id="preset-name-0">Plum Aurora</span>
-            </div>
-          </div>
-
-          <!-- Monitor 2 -->
-          <div class="monitor-frame" id="mon-1" onclick="selectMonitor(1)">
-            <div class="monitor-screen">
-              <canvas id="canvas-1" width="480" height="270"></canvas>
-              <div class="win-icons">
-                <div class="win-icon"></div>
-              </div>
-              <div class="monitor-status" id="status-1">PLAYING · 60 FPS</div>
-              <div class="win-taskbar">
-                <div class="tb-dot"></div>
-                <div class="tb-dot active"></div>
-              </div>
-            </div>
-            <div class="monitor-footer">
-              <span><strong>Monitor 2</strong> · 1920×1080</span>
-              <span id="preset-name-1">Emerald Mist</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="sim-controls">
-          <div class="preset-row">
-            <span class="preset-label" id="active-mon-label">Monitor 1:</span>
-            <button class="preset-btn active" data-preset="aurora" onclick="setPreset('aurora')">Plum Aurora</button>
-            <button class="preset-btn" data-preset="emerald" onclick="setPreset('emerald')">Emerald Mist</button>
-            <button class="preset-btn" data-preset="midnight" onclick="setPreset('midnight')">Midnight Rain</button>
-            <button class="preset-btn" data-preset="off" onclick="setPreset('off')" data-i18n="sim_off">Off</button>
-          </div>
-          <button class="game-toggle-btn" id="game-toggle" onclick="toggleGame()">
-            ▶ <span data-i18n="sim_game_btn">Simulate Fullscreen Game on Monitor 1</span>
-          </button>
-        </div>
-      </div>
+      <a
+        class="liquid-glass hero-cta-btn animate-fade-rise-delay-2 download-link"
+        href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip"
+        id="hero-download-btn"
+        data-i18n="hero_cta"
+      >Download Plum</a>
     </div>
   </header>
 
-  <!-- Performance Comparison -->
-  <section id="performance">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow" data-i18n="perf_eyebrow">Engineered to disappear</span>
-        <h2 data-i18n="perf_title">Feels like nothing is running.</h2>
-        <p data-i18n="perf_sub">No Electron wrapper, no Chromium renderer, no background workshop sync. Just native Win32 + libmpv speaking directly to your GPU's hardware video decoder.</p>
-      </div>
-
-      <div class="compare-card">
-        <div class="metric-box">
-          <h3 data-i18n="m1_title">Background RAM Footprint</h3>
-          <div class="bar-row">
-            <div class="bar-meta"><span>Plum (Native Win32 + libmpv)</span><strong style="color:var(--leaf-bright)">~32 MB</strong></div>
-            <div class="bar-track"><div class="bar-fill plum" style="width: 11%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span data-i18n="m_other">Typical Wallpaper Apps</span><strong>280–550 MB</strong></div>
-            <div class="bar-track"><div class="bar-fill other" style="width: 88%"></div></div>
-          </div>
+  <main>
+    <!-- Interactive Multi-Monitor Preview -->
+    <section id="multimonitor">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="sim_eyebrow">Multi-Monitor &amp; Auto-Pause</span>
+          <h2 data-i18n="sim_title">Every display, <em class="not-italic text-muted-foreground">independently alive.</em></h2>
+          <p data-i18n="sim_sub">Assign separate local videos per screen, turn side displays off, and watch Plum automatically pause the moment a fullscreen game takes focus.</p>
         </div>
 
-        <div class="metric-box">
-          <h3 data-i18n="m2_title">Closed Library UI Memory</h3>
-          <div class="bar-row">
-            <div class="bar-meta"><span>Plum (Full Dispose on Close)</span><strong style="color:var(--leaf-bright)">0 MB</strong></div>
-            <div class="bar-track"><div class="bar-fill plum" style="width: 3%"></div></div>
+        <div class="liquid-glass sim-shell">
+          <div class="sim-topbar">
+            <div class="sim-badge">
+              <span class="sim-dot"></span>
+              <span data-i18n="sim_badge">Interactive Multi-Monitor Preview</span>
+            </div>
+            <div class="telemetry">
+              <div class="tele-chip">RAM: <strong id="tele-ram">34 MB</strong></div>
+              <div class="tele-chip">CPU: <strong id="tele-cpu">0.4%</strong></div>
+              <div class="tele-chip">Decode: <strong id="tele-gpu">D3D11VA</strong></div>
+              <div class="tele-chip">UI RAM: <strong>0 MB</strong></div>
+            </div>
           </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span data-i18n="m_other2">Hidden WebView / WPF UI</span><strong>120–260 MB</strong></div>
-            <div class="bar-track"><div class="bar-fill other" style="width: 72%"></div></div>
-          </div>
-        </div>
 
-        <div class="metric-box">
-          <h3 data-i18n="m3_title">Gaming FPS Impact</h3>
-          <div class="bar-row">
-            <div class="bar-meta"><span>Plum (Auto-Pause Active)</span><strong style="color:var(--leaf-bright)">0.0%</strong></div>
-            <div class="bar-track"><div class="bar-fill plum" style="width: 2%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span data-i18n="m_other3">Unpaused Web / Shader Engine</span><strong>5–18%</strong></div>
-            <div class="bar-track"><div class="bar-fill other" style="width: 64%"></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+          <div class="monitors-grid">
+            <!-- Monitor 1 -->
+            <div class="monitor-frame selected" id="mon-0" onclick="selectMonitor(0)">
+              <div class="monitor-screen">
+                <video
+                  class="monitor-video"
+                  id="video-0"
+                  src="assets/mantarlar.mp4"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                ></video>
+                <div class="win-icons">
+                  <div class="win-icon plum-shortcut"></div>
+                  <div class="win-icon"></div>
+                  <div class="win-icon"></div>
+                </div>
+                <div class="monitor-status" id="status-0">PLAYING · 60 FPS</div>
+                <div class="game-overlay" id="game-overlay">
+                  <div class="game-tag">AUTO-PAUSED · 0% GPU</div>
+                  <span data-i18n="sim_game_title">Fullscreen Game Active</span>
+                </div>
+                <div class="win-taskbar">
+                  <div class="tb-dot active"></div>
+                  <div class="tb-dot"></div>
+                  <div class="tb-dot"></div>
+                </div>
+              </div>
+              <div class="monitor-footer">
+                <span><strong>Monitor 1</strong> · 2560×1440</span>
+                <span id="preset-name-0">Mantarlar</span>
+              </div>
+            </div>
 
-  <!-- Bento Features -->
-  <section id="features">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow" data-i18n="feat_eyebrow">Capabilities</span>
-        <h2 data-i18n="feat_title">Everything you need. Nothing you don't.</h2>
-        <p data-i18n="feat_sub">Built from scratch in C# (.NET 8) and Win32 for people who want their own local video collection on their desktop without sacrificing a single frame.</p>
-      </div>
-
-      <div class="bento">
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+            <!-- Monitor 2 -->
+            <div class="monitor-frame" id="mon-1" onclick="selectMonitor(1)">
+              <div class="monitor-screen">
+                <video
+                  class="monitor-video"
+                  id="video-1"
+                  src="assets/video-2.mp4"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                ></video>
+                <div class="win-icons">
+                  <div class="win-icon"></div>
+                </div>
+                <div class="monitor-status" id="status-1">PLAYING · 60 FPS</div>
+                <div class="win-taskbar">
+                  <div class="tb-dot"></div>
+                  <div class="tb-dot active"></div>
+                </div>
+              </div>
+              <div class="monitor-footer">
+                <span><strong>Monitor 2</strong> · 1920×1080</span>
+                <span id="preset-name-1">Video 2</span>
+              </div>
+            </div>
           </div>
-          <h3 data-i18n="f1_t">D3D11VA Hardware Decoding</h3>
-          <p data-i18n="f1_d">Direct libmpv P/Invoke with zero-copy GPU rendering and a strict 16 MiB demuxer cap. Plays MP4, MKV, WebM, HEVC, VP9, and AV1 effortlessly.</p>
-        </div>
 
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="9" height="12" rx="2"/><rect x="13" y="4" width="9" height="12" rx="2"/><line x1="6" y1="20" x2="18" y2="20"/></svg>
-          </div>
-          <h3 data-i18n="f2_t">Independent Multi-Monitor</h3>
-          <p data-i18n="f2_d">Assign different videos per monitor, mirror one across screens, or leave side monitors off. Full PerMonitorV2 DPI and negative-coordinate support.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
-          </div>
-          <h3 data-i18n="f3_t">Smart Per-Monitor Auto-Pause</h3>
-          <p data-i18n="f3_d">Detects fullscreen games and maximized windows per monitor, plus Windows lock screen, display off, and battery mode — while always respecting manual pause.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          </div>
-          <h3 data-i18n="f4_t">On-Demand Dark Library</h3>
-          <p data-i18n="f4_d">Lives silently in the System Tray. Uses Windows Shell thumbnails with zero disk cache, and completely disposes the window and bitmaps when closed.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <h3 data-i18n="f5_t">Windows 11 24H2 / 25H2+ Native</h3>
-          <p data-i18n="f5_d">Dual Progman/WorkerW architecture supports modern raised desktops, auto-recovers after Explorer restarts, and restores your desktop cleanly on exit.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
-          <h3 data-i18n="f6_t">100% Local & Private</h3>
-          <p data-i18n="f6_d">Zero internet connections, zero accounts, zero telemetry, zero admin rights. Portable ZIP with automatic Desktop shortcut creation on first run.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Quick Start & Security -->
-  <section id="install">
-    <div class="container">
-      <div class="split-grid">
-        <div class="card">
-          <span class="eyebrow" data-i18n="qs_eyebrow">Quick Start</span>
-          <h3 style="font-size:1.35rem" data-i18n="qs_title">Running in 15 seconds</h3>
-          <ul class="step-list">
-            <li>
-              <span class="step-num">1</span>
-              <p data-i18n="qs_1"><strong>Download & Unzip</strong> the portable x64 archive anywhere — no installer or .NET runtime needed.</p>
-            </li>
-            <li>
-              <span class="step-num">2</span>
-              <p data-i18n="qs_2"><strong>Launch Plum.exe</strong> — it automatically places a purple Plum icon right on your Desktop on first run.</p>
-            </li>
-            <li>
-              <span class="step-num">3</span>
-              <p data-i18n="qs_3"><strong>Pick your folder & enjoy</strong> — choose your MP4/MKV/WebM videos per monitor, close the window, and forget it's even running.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <span class="eyebrow" data-i18n="sec_eyebrow">Open Source & Verification</span>
-          <h3 style="font-size:1.35rem" data-i18n="sec_title">Transparent & verifiable builds</h3>
-          <p style="margin-top:10px" data-i18n="sec_desc">
-            Because Plum is free, open-source software without a paid signing certificate yet, Windows SmartScreen may show a one-time prompt ("More info → Run anyway"). Every release ships with SHA-256 checksums:
-          </p>
-          <div class="code-box">
-            <button class="copy-btn" onclick="copyHashCmd(this)">Copy</button>
-            <code id="hash-cmd">Get-FileHash .\Plum-v1.0.1-win-x64.zip -Algorithm SHA256</code>
-          </div>
-          <div class="hash-line">
-            SHA-256 (v1.0.1): 11a6468debef74a1b76f4fcbada01289aa7e29b5fc991c491300b1f7642cc0ec
+          <div class="sim-controls">
+            <div class="preset-row">
+              <span class="preset-label" id="active-mon-label">Monitor 1:</span>
+              <button class="preset-btn active" type="button" data-preset="mantarlar" onclick="setPreset('mantarlar')">Mantarlar</button>
+              <button class="preset-btn" type="button" data-preset="video2" onclick="setPreset('video2')">Video 2</button>
+              <button class="preset-btn" type="button" data-preset="video3" onclick="setPreset('video3')">Video 3</button>
+              <button class="preset-btn" type="button" data-preset="video4" onclick="setPreset('video4')">Video 4</button>
+              <button class="preset-btn" type="button" data-preset="off" onclick="setPreset('off')" data-i18n="sim_off">Off</button>
+            </div>
+            <button class="game-toggle-btn" id="game-toggle" type="button" onclick="toggleGame()">
+              <span data-i18n="sim_game_btn">Simulate Fullscreen Game on Monitor 1</span>
+            </button>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Final CTA -->
-  <section style="padding-top: 20px;">
-    <div class="container">
-      <div class="cta-banner">
-        <img src="assets/plum-logo.svg" alt="Plum" width="64" height="64" style="margin-bottom:18px;border-radius:16px;" />
-        <h2 data-i18n="cta_title">Give your desktop motion without the bloat.</h2>
-        <p data-i18n="cta_sub">Free, MIT-licensed, and built for Windows 10 & Windows 11. Download Plum and make your local video library come alive.</p>
-        <div class="hero-cta" style="margin-bottom:0">
-          <a class="btn btn-primary btn-lg download-link" href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip" data-i18n="cta_btn">
-            Download Plum v1.0.1 (Windows x64)
-          </a>
-          <a class="btn btn-ghost btn-lg" href="https://github.com/yunusemre-celik/plum/releases" target="_blank" rel="noopener" data-i18n="cta_rel">
-            All Releases
-          </a>
+    <!-- Performance Comparison -->
+    <section id="performance">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="perf_eyebrow">Engineered to disappear</span>
+          <h2 data-i18n="perf_title">Feels like <em class="not-italic text-muted-foreground">nothing is running.</em></h2>
+          <p data-i18n="perf_sub">No Electron wrapper, no Chromium renderer, no background workshop sync. Just native Win32 + libmpv speaking directly to your GPU's hardware video decoder.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="liquid-glass metric-card">
+            <h3 data-i18n="m1_title">Background RAM Footprint</h3>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Plum (Native Win32 + libmpv)</span><strong>~32 MB</strong></div>
+              <div class="bar-track"><div class="bar-fill plum" style="width: 11%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span data-i18n="m_other">Typical Wallpaper Apps</span><strong>280–550 MB</strong></div>
+              <div class="bar-track"><div class="bar-fill other" style="width: 88%"></div></div>
+            </div>
+          </div>
+
+          <div class="liquid-glass metric-card">
+            <h3 data-i18n="m2_title">Closed Library UI Memory</h3>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Plum (Full Dispose on Close)</span><strong>0 MB</strong></div>
+              <div class="bar-track"><div class="bar-fill plum" style="width: 3%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span data-i18n="m_other2">Hidden WebView / WPF UI</span><strong>120–260 MB</strong></div>
+              <div class="bar-track"><div class="bar-fill other" style="width: 72%"></div></div>
+            </div>
+          </div>
+
+          <div class="liquid-glass metric-card">
+            <h3 data-i18n="m3_title">Gaming FPS Impact</h3>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Plum (Auto-Pause Active)</span><strong>0.0%</strong></div>
+              <div class="bar-track"><div class="bar-fill plum" style="width: 2%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span data-i18n="m_other3">Unpaused Web / Shader Engine</span><strong>5–18%</strong></div>
+              <div class="bar-track"><div class="bar-fill other" style="width: 64%"></div></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="feat_eyebrow">Capabilities</span>
+          <h2 data-i18n="feat_title">Everything you need. <em class="not-italic text-muted-foreground">Nothing you don't.</em></h2>
+          <p data-i18n="feat_sub">Built from scratch in C# (.NET 8) and Win32 for people who want their own local video collection on their desktop without sacrificing a single frame.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+            </div>
+            <h3 data-i18n="f1_t">D3D11VA Hardware Decoding</h3>
+            <p data-i18n="f1_d">Direct libmpv P/Invoke with zero-copy GPU rendering and a strict 16 MiB demuxer cap. Plays MP4, MKV, WebM, HEVC, VP9, and AV1 effortlessly.</p>
+          </div>
+
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="9" height="12" rx="2"/><rect x="13" y="4" width="9" height="12" rx="2"/><line x1="6" y1="20" x2="18" y2="20"/></svg>
+            </div>
+            <h3 data-i18n="f2_t">Independent Multi-Monitor</h3>
+            <p data-i18n="f2_d">Assign different videos per monitor, mirror one across screens, or leave side monitors off. Full PerMonitorV2 DPI and negative-coordinate support.</p>
+          </div>
+
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+            </div>
+            <h3 data-i18n="f3_t">Smart Per-Monitor Auto-Pause</h3>
+            <p data-i18n="f3_d">Detects fullscreen games and maximized windows per monitor, plus Windows lock screen, display off, and battery mode — while always respecting manual pause.</p>
+          </div>
+
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 data-i18n="f4_t">On-Demand Dark Library</h3>
+            <p data-i18n="f4_d">Lives silently in the System Tray. Uses Windows Shell thumbnails with zero disk cache, and completely disposes the window and bitmaps when closed.</p>
+          </div>
+
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <h3 data-i18n="f5_t">Windows 11 24H2 / 25H2+ Native</h3>
+            <p data-i18n="f5_d">Dual Progman/WorkerW architecture supports modern raised desktops, auto-recovers after Explorer restarts, and restores your desktop cleanly on exit.</p>
+          </div>
+
+          <div class="liquid-glass feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 data-i18n="f6_t">100% Local &amp; Private</h3>
+            <p data-i18n="f6_d">Zero internet connections, zero accounts, zero telemetry, zero admin rights. Portable ZIP with automatic Desktop shortcut creation on first run.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start & Verification -->
+    <section id="install">
+      <div class="container">
+        <div class="split-grid">
+          <div class="liquid-glass info-card">
+            <span class="eyebrow" data-i18n="qs_eyebrow">Quick Start</span>
+            <h3 data-i18n="qs_title">Running in 15 seconds</h3>
+            <ul class="step-list">
+              <li>
+                <span class="step-num">1</span>
+                <p data-i18n="qs_1"><strong>Download &amp; Unzip</strong> the portable x64 archive anywhere — no installer or .NET runtime needed.</p>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <p data-i18n="qs_2"><strong>Launch Plum.exe</strong> — it automatically places a Plum shortcut right on your Desktop on first run.</p>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <p data-i18n="qs_3"><strong>Pick your folder &amp; enjoy</strong> — choose your MP4/MKV/WebM videos per monitor, close the window, and forget it's even running.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="liquid-glass info-card">
+            <span class="eyebrow" data-i18n="sec_eyebrow">Open Source &amp; Verification</span>
+            <h3 data-i18n="sec_title">Transparent &amp; verifiable builds</h3>
+            <p data-i18n="sec_desc">
+              Because Plum is free, open-source software without a paid signing certificate yet, Windows SmartScreen may show a one-time prompt ("More info → Run anyway"). Every release ships with SHA-256 checksums:
+            </p>
+            <div class="code-box">
+              <button class="copy-btn" type="button" onclick="copyHashCmd(this)">Copy</button>
+              <code id="hash-cmd">Get-FileHash .\Plum-v1.0.1-win-x64.zip -Algorithm SHA256</code>
+            </div>
+            <div class="hash-line">
+              SHA-256 (v1.0.1): 11a6468debef74a1b76f4fcbada01289aa7e29b5fc991c491300b1f7642cc0ec
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Download CTA -->
+    <section id="download" class="cta-section">
+      <div class="container">
+        <span class="eyebrow" id="release-version">Windows 10 &amp; 11 · v1.0.1 · MIT License</span>
+        <h2 data-i18n="cta_title">Motion on your desktop, <em class="not-italic text-muted-foreground">without the weight.</em></h2>
+        <p data-i18n="cta_sub">Free, MIT-licensed, and built natively for Windows 10 &amp; Windows 11. Download Plum and bring your own local video library to life.</p>
+        <div class="cta-actions">
+          <a
+            class="liquid-glass cta-primary download-link"
+            href="https://github.com/yunusemre-celik/plum/releases/download/v1.0.1/Plum-v1.0.1-win-x64.zip"
+            data-i18n="cta_btn"
+          >Download Plum v1.0.1 (Windows x64)</a>
+          <a
+            class="cta-secondary"
+            href="https://github.com/yunusemre-celik/plum/releases"
+            target="_blank"
+            rel="noopener"
+            data-i18n="cta_rel"
+          >All Releases</a>
+        </div>
+        <div class="release-meta" id="hero-meta">
+          Plum-v1.0.1-win-x64.zip · Portable · No .NET install required · Auto Desktop icon
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
   <footer>
     <div class="container footer-inner">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <img src="assets/plum-logo.svg" alt="Plum" width="24" height="24" style="border-radius:6px;" />
-        <span>Plum · MIT License · Made by <a href="https://github.com/yunusemre-celik" target="_blank" rel="noopener" style="color:var(--text-muted);text-decoration:none;">yunusemre-celik</a></span>
+      <div class="footer-brand">
+        <span class="footer-logo">Plum<sup>®</sup></span>
+        <span>· MIT License · <a href="https://github.com/yunusemre-celik" target="_blank" rel="noopener">yunusemre-celik</a></span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/yunusemre-celik/plum" target="_blank" rel="noopener">GitHub</a>
@@ -1048,23 +1339,24 @@
     // --- Bilingual i18n (EN / TR) ---
     const i18n = {
       en: {
+        nav_home: "Home",
         nav_features: "Features",
+        nav_multimonitor: "Multi-Monitor",
         nav_perf: "Performance",
-        nav_install: "Install & Verify",
-        nav_download: "Download",
-        hero_pill: "Windows 10 & 11 24H2+ · 100% Local · Open Source (MIT)",
-        hero_h1_1: "Your videos. Your desktop.",
-        hero_h1_2: "Zero weight.",
-        hero_sub: "Plum turns your own downloaded videos into fluid, hardware-accelerated Windows wallpapers — using ~32 MB RAM with zero community bloat and automatic per-monitor game pause.",
-        hero_dl: "Download for Windows (x64)",
-        hero_src: "Explore Source Code",
+        nav_download: "Download Plum",
+        hero_h1: 'Where <em class="not-italic text-muted-foreground">your desktop</em> breathes <em class="not-italic text-muted-foreground">in pure silence.</em>',
+        hero_sub: "Local video wallpapers rendered natively in ~32 MB RAM. Hardware-decoded by libmpv & D3D11VA, with independent multi-monitor control and effortless auto-pause.",
+        hero_cta: "Download Plum",
+        sim_eyebrow: "Multi-Monitor & Auto-Pause",
+        sim_title: 'Every display, <em class="not-italic text-muted-foreground">independently alive.</em>',
+        sim_sub: "Assign separate local videos per screen, turn side displays off, and watch Plum automatically pause the moment a fullscreen game takes focus.",
         sim_badge: "Interactive Multi-Monitor Preview",
         sim_game_title: "Fullscreen Game Active",
         sim_off: "Off",
         sim_game_btn: "Simulate Fullscreen Game on Monitor 1",
         sim_game_btn_stop: "Close Fullscreen Game (Auto-Resume)",
         perf_eyebrow: "Engineered to disappear",
-        perf_title: "Feels like nothing is running.",
+        perf_title: 'Feels like <em class="not-italic text-muted-foreground">nothing is running.</em>',
         perf_sub: "No Electron wrapper, no Chromium renderer, no background workshop sync. Just native Win32 + libmpv speaking directly to your GPU's hardware video decoder.",
         m1_title: "Background RAM Footprint",
         m2_title: "Closed Library UI Memory",
@@ -1073,7 +1365,7 @@
         m_other2: "Hidden WebView / WPF UI",
         m_other3: "Unpaused Web / Shader Engine",
         feat_eyebrow: "Capabilities",
-        feat_title: "Everything you need. Nothing you don't.",
+        feat_title: 'Everything you need. <em class="not-italic text-muted-foreground">Nothing you don\'t.</em>',
         feat_sub: "Built from scratch in C# (.NET 8) and Win32 for people who want their own local video collection on their desktop without sacrificing a single frame.",
         f1_t: "D3D11VA Hardware Decoding",
         f1_d: "Direct libmpv P/Invoke with zero-copy GPU rendering and a strict 16 MiB demuxer cap. Plays MP4, MKV, WebM, HEVC, VP9, and AV1 effortlessly.",
@@ -1089,35 +1381,36 @@
         f6_d: "Zero internet connections, zero accounts, zero telemetry, zero admin rights. Portable ZIP with automatic Desktop shortcut creation on first run.",
         qs_eyebrow: "Quick Start",
         qs_title: "Running in 15 seconds",
-        qs_1: "<strong>Download & Unzip</strong> the portable x64 archive anywhere — no installer or .NET runtime needed.",
-        qs_2: "<strong>Launch Plum.exe</strong> — it automatically places a purple Plum icon right on your Desktop on first run.",
-        qs_3: "<strong>Pick your folder & enjoy</strong> — choose your MP4/MKV/WebM videos per monitor, close the window, and forget it's even running.",
+        qs_1: "<strong>Download &amp; Unzip</strong> the portable x64 archive anywhere — no installer or .NET runtime needed.",
+        qs_2: "<strong>Launch Plum.exe</strong> — it automatically places a Plum shortcut right on your Desktop on first run.",
+        qs_3: "<strong>Pick your folder &amp; enjoy</strong> — choose your MP4/MKV/WebM videos per monitor, close the window, and forget it's even running.",
         sec_eyebrow: "Open Source & Verification",
         sec_title: "Transparent & verifiable builds",
         sec_desc: "Because Plum is free, open-source software without a paid signing certificate yet, Windows SmartScreen may show a one-time prompt (\"More info → Run anyway\"). Every release ships with SHA-256 checksums:",
-        cta_title: "Give your desktop motion without the bloat.",
-        cta_sub: "Free, MIT-licensed, and built for Windows 10 & Windows 11. Download Plum and make your local video library come alive.",
+        cta_title: 'Motion on your desktop, <em class="not-italic text-muted-foreground">without the weight.</em>',
+        cta_sub: "Free, MIT-licensed, and built natively for Windows 10 & Windows 11. Download Plum and bring your own local video library to life.",
         cta_btn: "Download Plum v1.0.1 (Windows x64)",
         cta_rel: "All Releases"
       },
       tr: {
+        nav_home: "Ana Sayfa",
         nav_features: "Özellikler",
+        nav_multimonitor: "Çoklu Monitör",
         nav_perf: "Performans",
-        nav_install: "Kurulum & Güvenlik",
-        nav_download: "İndir",
-        hero_pill: "Windows 10 & 11 24H2+ · %100 Yerel · Açık Kaynak (MIT)",
-        hero_h1_1: "Senin videoların. Senin masaüstün.",
-        hero_h1_2: "Sıfır ağırlık.",
-        hero_sub: "Plum, kendi indirdiğin videoları ~32 MB RAM ve donanım hızlandırmayla canlı duvar kağıdına dönüştürür — topluluk yükü yok, oyun açılınca monitör bazlı otomatik duraklatma var.",
-        hero_dl: "Windows (x64) için İndir",
-        hero_src: "Kaynak Kodunu İncele",
+        nav_download: "Plum'ı İndir",
+        hero_h1: 'Masaüstünün <em class="not-italic text-muted-foreground">saf sessizlikte</em> hayat <em class="not-italic text-muted-foreground">bulduğu yer.</em>',
+        hero_sub: "~32 MB RAM ile yerel olarak oynatılan video duvar kağıtları. libmpv ve D3D11VA donanım hızlandırması, bağımsız çoklu monitör ve akıllı otomatik duraklatma.",
+        hero_cta: "Plum'ı İndir",
+        sim_eyebrow: "Çoklu Monitör & Otomatik Duraklatma",
+        sim_title: 'Her ekran, <em class="not-italic text-muted-foreground">bağımsız olarak canlı.</em>',
+        sim_sub: "Her monitöre ayrı yerel videolar ata, yan ekranları kapalı bırak ve tam ekran bir oyun açıldığında Plum'ın anında duraklamasını izle.",
         sim_badge: "Etkileşimli Çoklu Monitör Önizlemesi",
         sim_game_title: "Tam Ekran Oyun Açık",
         sim_off: "Kapalı",
         sim_game_btn: "Monitör 1'de Tam Ekran Oyun Simüle Et",
         sim_game_btn_stop: "Tam Ekran Oyunu Kapat (Otomatik Devam)",
         perf_eyebrow: "Yokmuş gibi çalışır",
-        perf_title: "Açık mı kapalı mı belli olmaz.",
+        perf_title: 'Sanki <em class="not-italic text-muted-foreground">hiçbir şey çalışmıyor.</em>',
         perf_sub: "Electron yok, Chromium tarayıcı motoru yok, arka planda atölye senkronizasyonu yok. Doğrudan GPU video çözücüsüyle konuşan saf Win32 + libmpv.",
         m1_title: "Arka Plan RAM Tüketimi",
         m2_title: "Kapalı Kütüphane Arayüz Belleği",
@@ -1126,7 +1419,7 @@
         m_other2: "Gizli WebView / WPF Arayüzü",
         m_other3: "Duraklatılmayan Web / Shader Motoru",
         feat_eyebrow: "Özellikler",
-        feat_title: "İhtiyacın olan her şey. Fazlası yok.",
+        feat_title: 'İhtiyacın olan her şey. <em class="not-italic text-muted-foreground">Fazlası yok.</em>',
         feat_sub: "Kendi yerel video arşivini masaüstünde tek bir FPS kaybetmeden oynatmak isteyenler için C# (.NET 8) ve Win32 ile sıfırdan geliştirildi.",
         f1_t: "D3D11VA Donanım Hızlandırma",
         f1_d: "Doğrudan libmpv P/Invoke, sıfır kopya GPU render ve 16 MiB bellek tavanı. MP4, MKV, WebM, HEVC, VP9 ve AV1 formatlarını zahmetsizce oynatır.",
@@ -1139,17 +1432,17 @@
         f5_t: "Windows 11 24H2 / 25H2+ Uyumlu",
         f5_d: "Çift Progman/WorkerW mimarisiyle güncel Windows 11 masaüstünde sorunsuz çalışır, Explorer yeniden başlarsa kendini onarır ve çıkarken duvar kağıdını temizce tazeler.",
         f6_t: "%100 Yerel ve Gizli",
-        f6_d: "İnternet bağlantısı, hesap, telemetri veya yönetici izni gerektirmez. Portable ZIP paketi ilk açılışta masaüstüne Plum ikonunu otomatik oluşturur.",
+        f6_d: "İnternet bağlantısı, hesap, telemetri veya yönetici izni gerektirmez. Portable ZIP paketi ilk açılışta masaüstüne Plum kısayolunu otomatik oluşturur.",
         qs_eyebrow: "Hızlı Başlangıç",
         qs_title: "15 saniyede hazır",
-        qs_1: "<strong>İndir & Çıkar:</strong> Portable x64 arşivini dilediğin klasöre çıkar — kurulum veya .NET gerekmez.",
-        qs_2: "<strong>Plum.exe'yi Çalıştır:</strong> İlk açılışta masaüstüne mor Plum uygulama kısayolunu otomatik oluşturur.",
-        qs_3: "<strong>Klasörünü Seç & Keyfini Çıkar:</strong> Her monitöre kendi MP4/MKV/WebM videonu ata, pencereyi kapat ve unut.",
+        qs_1: "<strong>İndir &amp; Çıkar:</strong> Portable x64 arşivini dilediğin klasöre çıkar — kurulum veya .NET gerekmez.",
+        qs_2: "<strong>Plum.exe'yi Çalıştır:</strong> İlk açılışta masaüstüne Plum uygulama kısayolunu otomatik oluşturur.",
+        qs_3: "<strong>Klasörünü Seç &amp; Keyfini Çıkar:</strong> Her monitöre kendi MP4/MKV/WebM videonu ata, pencereyi kapat ve unut.",
         sec_eyebrow: "Açık Kaynak & Doğrulama",
         sec_title: "Şeffaf ve doğrulanabilir paketler",
         sec_desc: "Plum ücretsiz ve açık kaynaklı olduğu için ücretli kod imzalama sertifikası henüz yoktur; ilk açılışta Windows SmartScreen uyarısı çıkarsa \"Ek bilgi → Yine de çalıştır\" diyebilir veya SHA-256 ile doğrulayabilirsin:",
-        cta_title: "Masaüstüne ağırlık yapmadan hareket kat.",
-        cta_sub: "Ücretsiz, MIT lisanslı, Windows 10 & Windows 11 için. Plum'ı indir ve kendi video kütüphaneni canlandır.",
+        cta_title: 'Masaüstünde hareket, <em class="not-italic text-muted-foreground">ağırlık olmadan.</em>',
+        cta_sub: "Ücretsiz, MIT lisanslı, Windows 10 & Windows 11 için yerel olarak geliştirildi. Plum'ı indir ve kendi video kütüphaneni canlandır.",
         cta_btn: "Plum v1.0.1 İndir (Windows x64)",
         cta_rel: "Tüm Sürümler"
       }
@@ -1170,17 +1463,24 @@
       applyLang(currentLang === "en" ? "tr" : "en");
     });
 
-    // --- Interactive Dual-Monitor Canvas Simulator ---
+    // --- Interactive Dual-Monitor Video Simulator ---
     let selectedMon = 0;
     let gameActive = false;
     const monitors = [
-      { preset: "aurora", t: 0 },
-      { preset: "emerald", t: 2.4 }
+      { preset: "mantarlar" },
+      { preset: "video2" }
     ];
+    const videoSources = {
+      mantarlar: "assets/mantarlar.mp4",
+      video2: "assets/video-2.mp4",
+      video3: "assets/video-3.mp4",
+      video4: "assets/video-4.mp4"
+    };
     const presetLabels = {
-      aurora: "Plum Aurora",
-      emerald: "Emerald Mist",
-      midnight: "Midnight Rain",
+      mantarlar: "Mantarlar",
+      video2: "Video 2",
+      video3: "Video 3",
+      video4: "Video 4",
       off: "Off"
     };
 
@@ -1219,11 +1519,36 @@
 
       let activeCount = 0;
       for (let i = 0; i < 2; i++) {
-        const isOff = monitors[i].preset === "off";
+        const preset = monitors[i].preset;
+        const isOff = preset === "off";
         const isPaused = i === 0 && gameActive && !isOff;
         const st = document.getElementById(`status-${i}`);
+        const vid = document.getElementById(`video-${i}`);
+        const targetSrc = videoSources[preset];
+
         document.getElementById(`preset-name-${i}`).textContent =
-          isOff ? (currentLang === "tr" ? "Kapalı" : "Off") : presetLabels[monitors[i].preset];
+          isOff ? (currentLang === "tr" ? "Kapalı" : "Off") : presetLabels[preset];
+
+        if (vid) {
+          if (!isOff && targetSrc) {
+            if (vid.getAttribute("src") !== targetSrc) {
+              vid.setAttribute("src", targetSrc);
+              vid.load();
+            }
+            vid.classList.remove("hidden");
+            if (isPaused) {
+              vid.pause();
+            } else {
+              const playPromise = vid.play();
+              if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {});
+              }
+            }
+          } else {
+            vid.pause();
+            vid.classList.add("hidden");
+          }
+        }
 
         if (isOff) {
           st.textContent = currentLang === "tr" ? "KAPALI · 0 MB" : "OFF · 0 MB";
@@ -1245,93 +1570,11 @@
       document.getElementById("tele-gpu").textContent = activeCount === 0 ? "IDLE (0%)" : "D3D11VA";
     }
 
-    function drawWallpaper(canvas, preset, t) {
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (preset === "off") {
-        ctx.fillStyle = "#111019";
-        ctx.fillRect(0, 0, w, h);
-        return;
-      }
-
-      // Base dark backdrop
-      const base = ctx.createLinearGradient(0, 0, w, h);
-      if (preset === "aurora") {
-        base.addColorStop(0, "#12091E");
-        base.addColorStop(1, "#090712");
-      } else if (preset === "emerald") {
-        base.addColorStop(0, "#071A18");
-        base.addColorStop(1, "#090B14");
-      } else {
-        base.addColorStop(0, "#090E1E");
-        base.addColorStop(1, "#0B0816");
-      }
-      ctx.fillStyle = base;
-      ctx.fillRect(0, 0, w, h);
-
-      // Flowing silk waves
-      const waveCount = 4;
-      for (let i = 0; i < waveCount; i++) {
-        ctx.beginPath();
-        const yBase = h * (0.3 + i * 0.14);
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 12) {
-          const y = yBase
-            + Math.sin(x * 0.011 + t * (0.9 + i * 0.25) + i * 1.4) * (24 + i * 6)
-            + Math.cos(x * 0.006 - t * 0.6 + i) * 14;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-
-        const g = ctx.createLinearGradient(0, yBase - 40, w, h);
-        if (preset === "aurora") {
-          g.addColorStop(0, i % 2 === 0 ? "rgba(192, 132, 252, 0.34)" : "rgba(147, 51, 234, 0.36)");
-          g.addColorStop(1, "rgba(88, 28, 135, 0.06)");
-        } else if (preset === "emerald") {
-          g.addColorStop(0, i % 2 === 0 ? "rgba(52, 211, 153, 0.30)" : "rgba(139, 92, 246, 0.28)");
-          g.addColorStop(1, "rgba(6, 78, 59, 0.06)");
-        } else {
-          g.addColorStop(0, i % 2 === 0 ? "rgba(96, 165, 250, 0.28)" : "rgba(168, 85, 247, 0.26)");
-          g.addColorStop(1, "rgba(15, 23, 42, 0.06)");
-        }
-        ctx.fillStyle = g;
-        ctx.fill();
-      }
-
-      // Subtle rain streaks for midnight preset
-      if (preset === "midnight") {
-        ctx.strokeStyle = "rgba(192, 132, 252, 0.28)";
-        ctx.lineWidth = 1.2;
-        for (let r = 0; r < 22; r++) {
-          const rx = ((r * 73 + t * 26) % (w + 40)) - 20;
-          const ry = ((r * 59 + t * 180) % (h + 40)) - 20;
-          ctx.beginPath();
-          ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 4, ry + 16);
-          ctx.stroke();
-        }
-      }
-    }
-
-    function animate() {
-      for (let i = 0; i < 2; i++) {
-        const isPaused = i === 0 && gameActive;
-        if (!isPaused && monitors[i].preset !== "off") {
-          monitors[i].t += 0.025;
-        }
-        drawWallpaper(document.getElementById(`canvas-${i}`), monitors[i].preset, monitors[i].t);
-      }
-      requestAnimationFrame(animate);
-    }
-
     // --- Copy SHA-256 command ---
     function copyHashCmd(btn) {
       const cmd = document.getElementById("hash-cmd").textContent;
       navigator.clipboard?.writeText(cmd);
-      btn.textContent = currentLang === "tr" ? "Kopyalandı!" : "Copied!";
+      btn.textContent = currentLang === "tr" ? "Kopyalandı" : "Copied";
       setTimeout(() => btn.textContent = "Copy", 1800);
     }
 
@@ -1341,20 +1584,26 @@
       .then(rel => {
         if (!rel || !rel.tag_name) return;
         const zip = (rel.assets || []).find(a => a.name.endsWith(".zip"));
-        document.getElementById("nav-version").textContent = rel.tag_name;
+        const verEl = document.getElementById("release-version");
+        if (verEl) {
+          verEl.textContent = `Windows 10 & 11 · ${rel.tag_name} · MIT License`;
+        }
         if (zip) {
           document.querySelectorAll(".download-link").forEach(a => a.href = zip.browser_download_url);
           const mb = (zip.size / (1024 * 1024)).toFixed(1);
-          document.getElementById("hero-meta").textContent =
-            `${zip.name} · ${mb} MB · Portable · No .NET install required · Auto Desktop icon`;
-          document.getElementById("hash-cmd").textContent =
-            `Get-FileHash .\\${zip.name} -Algorithm SHA256`;
+          const metaEl = document.getElementById("hero-meta");
+          if (metaEl) {
+            metaEl.textContent = `${zip.name} · ${mb} MB · Portable · No .NET install required · Auto Desktop icon`;
+          }
+          const hashEl = document.getElementById("hash-cmd");
+          if (hashEl) {
+            hashEl.textContent = `Get-FileHash .\\${zip.name} -Algorithm SHA256`;
+          }
         }
       })
       .catch(() => {});
 
     applyLang(currentLang);
-    animate();
   </script>
 </body>
 </html>
